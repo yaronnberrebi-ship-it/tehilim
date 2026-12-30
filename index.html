@@ -111,7 +111,7 @@ let s=false;try{s=localStorage.getItem('teh_mode')==='sombre'}catch(e){}mettreMo
 <div class="top"><span id="type">Partage de Tehilim</span><span class="outils"><button class="mode"></button><button id="regl">Paramètres</button></span></div>
 <h1 id="nom" dir="auto">Partage de Tehilim</h1><p id="msg" dir="auto"></p>
 <div class="bar" aria-hidden="true"><i id="bl"></i><i id="bp"></i></div>
-<div id="cpt"><span><b id="nl">0</b> lus</span><span><b id="np">0</b> en cours</span><span><b id="nf">150</b> libres</span></div>
+<div id="cpt"><span><b id="nl">–</b> lus</span><span><b id="np">–</b> en cours</span><span><b id="nf">–</b> libres</span></div>
 </div></header>
 <style>
 main{padding-block:20px 110px}
@@ -169,6 +169,7 @@ dialog::backdrop{background:#3b2a5999}
 .nav{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nav button{flex:none;padding-inline:10px}#stat{flex:1;text-align:center;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 #moi2{display:flex;align-items:center;gap:10px;margin-bottom:8px}#moi2 label{flex:none}#moi2 input{flex:1}
 .btns{display:flex;gap:8px}.btns .big{flex:1;min-height:50px}
+@media(max-height:480px) and (min-width:600px){.h{padding-block:4px}.lang{padding-block:4px}#tx{padding-top:10px}#lec .b{display:flex;gap:8px;align-items:center;padding-block:6px max(6px,env(safe-area-inset-bottom))}#lec .nav{flex:1;margin:0}#moi2{margin:0}#moi2 label{display:none}#lec .btns .big{min-height:44px}}
 #cfg{width:min(460px,calc(100% - 24px));margin:auto;border-radius:16px;padding:20px;max-height:92%;overflow:auto}
 #cfg form{display:grid;gap:14px}#cfg small{display:block;color:var(--soft);font-weight:400;font-size:14px}
 </style>
@@ -227,7 +228,7 @@ const cle=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
 let E={c:{nom:'',type:'',msg:''},t:{},pret:false}, vue='tous', ouvert=0, code='', taille=+mem.get('taille')||25, charge=false, occupe=0, ecran='', url='', serie=0;
 
 /* Serveur Google, ou copie locale pour l'aperçu */
-const appel=async(f,...a)=>{const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({f,a})});const j=JSON.parse(await r.text());if(j.err)throw Error(j.err);return j.ok};
+const appel=async(f,...a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);let x;try{const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({f,a}),signal:c.signal});x=await r.text()}catch(e){throw c.signal.aborted?Error('LENT'):e}finally{clearTimeout(t)}const j=JSON.parse(x);if(j.err)throw Error(j.err);return j.ok};
 let demo={c:{nom:'Prénom ben Prénom',type:'Pour la réfoua chéléma de',msg:''},t:{},pret:false}, demoCode='';
 [[1,10,'Sarah',4],[20,24,'David',22],[121,121,'Rivka',121],[130,130,'Rivka',0]].forEach(([a,b,q,l])=>{for(let n=a;n<=b;n++)demo.t[n]=[q,n<=l?1:0]});
 async function lireEtat(){return enLigne?JSON.parse(await appel('lire')):JSON.parse(JSON.stringify(demo))}
@@ -244,7 +245,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const btn=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
 const qui=()=>$('qui').value.trim().replace(/\s+/g,' ');
 const mien=n=>E.t[n]&&qui()&&cle(E.t[n][0])===cle(qui());
-let tt;const dire=m=>{const b=$('toast');(document.querySelector('dialog[open]')||document.body).append(b);b.textContent=m;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3500)};
+let tt;const dire=m=>{const b=$('toast');(document.querySelector('dialog[open]')||document.body).append(b);b.textContent=m;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,Math.max(3500,m.length*70))};
 const heb=n=>{let s='';for(const[v,l]of[[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י']])while(n>=v&&!(n===15||n===16)){s+=l;n-=v}
   if(n===15)return s+'טו';if(n===16)return s+'טז';return s+(n?'אבגדהוזחט'[n-1]:'')};
 
@@ -273,6 +274,7 @@ function dessiner(){
   if(ouvert)pied();
 }
 function pied(){
+  if(!charge){$('stat').textContent='Chargement du partage…';$('moi2').hidden=true;$('btns').replaceChildren();return}
   const n=ouvert,a=E.t[n],B=[];
   $('stat').textContent=!a?'Ce Tehilim est libre':a[1]?'Lu par '+(mien(n)?'toi':a[0]):mien(n)?'Tu as pris ce Tehilim':'Pris par '+a[0];
   $('moi2').hidden=!!a;if(document.activeElement!==$('qui2'))$('qui2').value=$('qui').value;
@@ -323,29 +325,36 @@ async function ouvrir(n,garder){
   if(!$('lec').open)$('lec').showModal();pied();
   if(!garder){box.replaceChildren(el('div','aide','Chargement du texte…'));box.scrollTop=0;box.focus()}
   const veut=l=>langues.includes(l);
-  const[he,fr]=await Promise.all([veut('he')?sefaria(n,'hebrew|Tanach with Nikkud'):null,veut('fr')?sefaria(n,'french|Bible du Rabbinat 1899 [fr]'):null]);
+  const montrer=(he,fr,att)=>{
   if(d0!==demande||ouvert!==n)return;
+  const haut=box.getBoundingClientRect().top,vv=box.scrollTop>5?[...box.querySelectorAll(':scope>div>.v')]:[],iv=vv.findIndex(v=>v.getBoundingClientRect().bottom>haut),dec=iv<0?0:vv[iv].getBoundingClientRect().top;
   const d=el('div');d.style.fontSize=taille+'px';d.append(pli('avant'),el('h2','','תהילים '+heb(n)));
   if(veut('ph'))d.append(el('p','aide',"'h = h fort, du fond de la gorge ; kh = comme la jota espagnole ; ou = « ou » ; g toujours dur ; « in », « an », « im » : prononce le n ou le m."));
-  if(veut('fr')&&!fr)d.append(el('p','aide',enLigne?"La traduction de Sefaria ne se charge pas pour l'instant.":'Dans cet aperçu, la traduction ne peut pas se charger. Elle vient de Sefaria sur le vrai lien.'));
+  if(veut('fr')&&!fr)d.append(el('p','aide',att?'La traduction arrive…':enLigne?"La traduction de Sefaria ne se charge pas pour l'instant.":'Dans cet aperçu, la traduction ne peut pas se charger. Elle vient de Sefaria sur le vrai lien.'));
   T[n-1].forEach((sec,i)=>{const v=el('div','v'+(langues.length>1?' multi':''));let num=0;
     const ligne=(c,x,lg,dir)=>{const p=el('p',c);p.lang=lg;p.dir=dir;if(!num++)p.append(el('small','',dir==='rtl'?heb(i+1):i+1));p.append(x);v.append(p)};
     if(veut('he'))ligne('he',(he||T[n-1])[i],'he','rtl');if(veut('ph'))ligne('ph',P[n-1][i],'he-Latn','ltr');if(veut('fr')&&fr)ligne('fr',fr[i],'fr','ltr');
     if(num)d.append(v)});
-  const S=[];if(veut('he'))S.push(he?'Hébreu : Sefaria':enLigne?'Sefaria ne répond pas : texte hébreu de secours (Codex de Leningrad)':'Dans cet aperçu : hébreu de secours. Le texte de Sefaria se charge sur le vrai lien');
+  const S=[];if(veut('he'))S.push(he?'Hébreu : Sefaria':att?'Hébreu : texte de secours (Codex de Leningrad)':enLigne?'Sefaria ne répond pas : texte hébreu de secours (Codex de Leningrad)':'Dans cet aperçu : hébreu de secours. Le texte de Sefaria se charge sur le vrai lien');
   if(veut('ph'))S.push('Phonétique : générée automatiquement, prononciation séfarade');if(fr)S.push('Français : Bible du Rabbinat (1899), Sefaria');
   d.append(pli('apres'),el('p','src',S.join('. ')+'.'));box.replaceChildren(d);
+  if(iv>=0){const v=box.querySelectorAll(':scope>div>.v')[iv];if(v)box.scrollTop+=v.getBoundingClientRect().top-dec}
+  };
+  const textes=[veut('he')?sefaria(n,'hebrew|Tanach with Nikkud'):null,veut('fr')?sefaria(n,'french|Bible du Rabbinat 1899 [fr]'):null];
+  const h1=[null,null];textes.forEach((x,i)=>Promise.resolve(x).then(v=>{h1[i]=v}));
+  const tot=setTimeout(()=>montrer(h1[0],h1[1],true),2000);
+  const[he,fr]=await Promise.all(textes);clearTimeout(tot);montrer(he,fr,false);
 }
-const erreur=e=>{const m=String(e&&e.message||e);return/NOM/.test(m)?"Écris d'abord ton prénom.":/COURT/.test(m)?'Choisis un code de 4 caractères minimum.':/CODE/.test(m)?"Ce n'est pas le bon code organisateur.":'Pas enregistré. Vérifie ta connexion et réessaie.'};
+const erreur=e=>{const m=String(e&&e.message||e);return/NOM/.test(m)?"Écris d'abord ton prénom.":/COURT/.test(m)?'Choisis un code de 4 caractères minimum.':/CODE/.test(m)?"Ce n'est pas le bon code organisateur.":/LENT/.test(m)?'La connexion est trop lente. Regarde si ton choix est enregistré, sinon réessaie.':'Pas enregistré. Vérifie ta connexion et réessaie.'};
 async function faire(action,n){
   if(occupe)return;
   if((action==='prendre'||action==='dejalu')&&!qui()){$(ouvert?'qui2':'qui').focus();dire("Écris d'abord ton prénom.");return false}
   occupe=1;let bien=false;serie++;dessiner();
   try{const r=await envoyer(action,{n,qui:qui(),code});E=r.e;bien=true;
-    if(r.refus.length)dire(action==='prendre'||action==='dejalu'?'Déjà pris par quelqu\'un : '+r.refus.join(', '):'Ce Tehilim a changé entre-temps.');
+    if(r.refus.length)dire(action==='prendre'||action==='dejalu'?(k=>(k?k+(action==='prendre'?' réservé':' validé')+(k>1?'s':'')+' pour toi. ':'')+'Déjà pris par quelqu\'un : '+r.refus.slice(0,12).join(', ')+(r.refus.length>12?'…':''))(n.length-r.refus.length):'Ce Tehilim a changé entre-temps.');
     else dire(n.length>1&&action!=='prendre'?n.length+' Tehilim validés, bravo !':action==='dejalu'?'Tehilim '+n[0]+' validé, bravo !':action==='prendre'?(n.length>1?n.length+' Tehilim réservés pour toi':'Tehilim '+n[0]+' réservé pour toi'):action==='lu'?'Tehilim '+n[0]+' validé':action==='rendre'?'Tehilim '+n[0]+' est de nouveau libre':'Validation annulée');
   }catch(e){dire(erreur(e))}
-  occupe=0;serie++;dessiner();return bien;
+  occupe=0;serie++;dessiner();if(!bien)rafraichir();return bien;
 }
 async function rafraichir(){
   if(occupe||document.hidden)return;const s=serie;
@@ -380,7 +389,7 @@ let armer=0;
 async function regler(action){
   if(occupe)return;occupe=1;serie++;const k=$('cc').value.trim();
   try{const r=await envoyer(action,{nom:$('cn').value,type:$('cy').value,msg:$('cm').value,code:k});E=r.e;code=k;$('cfg').close();dire(action==='zero'?'Nouveau livre commencé':'Paramètres enregistrés')}
-  catch(e){$('ce').textContent=erreur(e)}
+  catch(e){$('ce').textContent=erreur(e);setTimeout(rafraichir)}
   occupe=0;serie++;dessiner();
 }
 $('cf').onsubmit=ev=>{ev.preventDefault();regler('config')};
