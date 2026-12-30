@@ -366,7 +366,7 @@ $('cf').onsubmit=ev=>{ev.preventDefault();regler('config')};
 $('zero').onclick=()=>{if(!armer){armer=1;$('zero').textContent='Confirmer : effacer tous les prénoms';return}regler('zero')};
 $('cx').onclick=()=>$('cfg').close();$('cfg').onclose=()=>document.body.append($('toast'));
 
-$('wa').onclick=()=>{const m='Partage de Tehilim'+(E.c.nom?'\n'+E.c.type+' '+E.c.nom:'')+'\nChoisis tes Tehilim ici :\n'+url+"\n\nSi le lien ne s'ouvre pas, copie-le et ouvre-le dans un onglet de navigation privée.";const a=el('a');a.href='https:/'+'/wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
+$('wa').onclick=()=>{const m='Partage de Tehilim'+(E.c.nom?'\n'+E.c.type+' '+E.c.nom:'')+'\nChoisis tes Tehilim ici :\n'+url;const a=el('a');a.href='https:/'+'/wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
 url=location.origin+location.pathname;$('wa').hidden=false;
 rafraichir();if(enLigne){setInterval(rafraichir,15000);document.addEventListener('visibilitychange',rafraichir)}
 }
