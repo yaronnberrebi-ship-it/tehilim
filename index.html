@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Partage de Tehilim</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#ebe4fa"><meta name="apple-mobile-web-app-title" content="Tehilim">
+<meta name="description" content="Choisis tes Tehilim, lis-les et valide : on termine le livre ensemble."><meta property="og:type" content="website"><meta property="og:title" content="Partage de Tehilim"><meta property="og:description" content="Choisis tes Tehilim, lis-les et valide : on termine le livre ensemble."><meta property="og:url" content="https://yaronnberrebi-ship-it.github.io/tehilim/"><meta property="og:image" content="https://yaronnberrebi-ship-it.github.io/tehilim/icone-512.png">
 <meta name="claude:search" content="Partage du livre des Tehilim en groupe : une grille des 150 psaumes où chacun met son prénom, réserve ses Tehilim, lit le texte en hébreu, en phonétique ou en français et valide sa lecture, qui passe en vert. Chaîne de Tehilim, Psalms sign-up sheet.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@400;500;700&display=swap">
@@ -102,7 +105,7 @@ html[data-sombre] .mode::before{-webkit-mask-image:url("data:image/svg+xml,%3Csv
 @media(max-width:430px){html[data-classe] #regl::before{display:none}.h{gap:5px;padding-inline:8px}.h button{padding-inline:9px}}
 </style><script>{const R=document.documentElement,V={"clair": {"s1": "#ebe4fa", "s2": "#f3e8f6", "s3": "#fcecef", "s4": "#fff2dc", "hi": "#271a40", "ink": "#271a40", "soft": "#4c4061", "line": "#d3c5de", "bg": "#fffdfc", "act": "#6d3f8e", "lu": "#34704f", "pris": "#ffdc92", "moi": "#b5761a", "sil": "#7d4f95", "lec": "#e3d8f5"}, "sombre": {"s1": "#101a3f", "s2": "#262a62", "s3": "#4a3a78", "s4": "#6d466f", "hi": "#ffffff", "ink": "#ffffff", "soft": "#dfe0f4", "line": "#ffffff38", "bg": "#141a40", "act": "#b9c0ff", "lu": "#2c7a56", "pris": "#f2c879", "moi": "#ffffff", "sil": "#0e1030", "lec": "#252a5e"}};
 R.toggleAttribute('data-plein',true);R.toggleAttribute('data-classe',true);
-window.mettreMode=s=>{const v=V[s?'sombre':'clair'];for(const k in v)R.style.setProperty('--'+k,v[k]);R.toggleAttribute('data-sombre',s);R.toggleAttribute('data-nuit',s);document.querySelectorAll('.mode').forEach(b=>{b.setAttribute('aria-label',s?'Passer en mode clair':'Passer en mode sombre');b.title=b.getAttribute('aria-label')})};
+window.mettreMode=s=>{const v=V[s?'sombre':'clair'];for(const k in v)R.style.setProperty('--'+k,v[k]);R.toggleAttribute('data-sombre',s);R.toggleAttribute('data-nuit',s);document.querySelector('meta[name=theme-color]').content=s?'#101a3f':'#ebe4fa';document.querySelectorAll('.mode').forEach(b=>{b.setAttribute('aria-label',s?'Passer en mode clair':'Passer en mode sombre');b.title=b.getAttribute('aria-label')})};
 let s=false;try{s=localStorage.getItem('teh_mode')==='sombre'}catch(e){}mettreMode(s)}</script><p id="apercu" hidden><span class="in" style="display:block">Aperçu avec des prénoms d'exemple. Ici, rien n'est partagé avec les autres.</span></p>
 <header>
 <svg id="lum" viewBox="0 0 800 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><linearGradient id="ry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="ha" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#fffbe9" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient></defs><path d="M400 -190L-175 300H-65Z" fill="url(#ry)"/><path d="M400 -190L72 300H148Z" fill="url(#ry)"/><path d="M400 -190L210 300H330Z" fill="url(#ry)"/><path d="M400 -190L386 300H454Z" fill="url(#ry)"/><path d="M400 -190L502 300H618Z" fill="url(#ry)"/><path d="M400 -190L700 300H780Z" fill="url(#ry)"/><path d="M400 -190L870 300H990Z" fill="url(#ry)"/><rect width="800" height="300" fill="url(#ha)"/></svg>
@@ -145,6 +148,7 @@ dialog #toast{inset:72px 16px auto}
 <div id="g"></div><button id="tout" class="vert" hidden></button><div id="mes" hidden></div>
 <p class="vide" id="etat">Chargement du partage…</p>
 <footer><button id="wa" style="width:100%;color:var(--ink);margin-bottom:16px" hidden>Partager le lien sur WhatsApp</button>
+<button id="inst" style="width:100%;color:var(--ink);margin-bottom:16px" hidden>Installer sur mon téléphone</button>
 <p>Touche un numéro pour ouvrir le texte. Si tu as lu dans ton livre, utilise « Je les ai lus » ou « Cocher plusieurs ». Hébreu et traduction : <a href="https://www.sefaria.org/Psalms" target="_blank" rel="noopener">Sefaria</a>, chargés en direct. Phonétique générée automatiquement à partir du texte, et hébreu de secours : <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures Hebrew Bible</a>, CC BY 4.0.</p></footer>
 </main>
 <div id="barre" hidden><div class="btns"><button id="sa">Annuler</button><button id="sp" class="go big">Je prends</button><button id="sl" class="vert big">J'ai lu</button></div></div>
@@ -187,6 +191,7 @@ dialog::backdrop{background:#3b2a5999}
 <button type="button" id="zero">Commencer un nouveau livre</button>
 <button type="button" id="cx">Fermer</button>
 <p id="ce" role="alert"></p></form></dialog>
+<dialog id="aide-inst" aria-labelledby="ait" style="width:min(420px,calc(100% - 24px));margin:auto;border-radius:16px;padding:20px"><h2 id="ait">Installer sur ton téléphone</h2><p id="aitx" style="margin-block:12px 16px;white-space:pre-line"></p><button type="button" class="go" id="aif" style="width:100%">J'ai compris</button></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -398,6 +403,15 @@ $('cx').onclick=()=>$('cfg').close();$('cfg').onclose=()=>document.body.append($
 
 $('wa').onclick=()=>{const m='Partage de Tehilim'+(E.c.nom?'\n'+E.c.type+' '+E.c.nom:'')+'\nChoisis tes Tehilim ici :\n'+url;const a=el('a');a.href='https:/'+'/wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
 url=location.origin+location.pathname;$('wa').hidden=false;
+/* Installation sur l'écran d'accueil */
+{let inv=null;const pose=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,andr=/Android/.test(navigator.userAgent),ios=!andr&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),tel=ios||andr;
+$('inst').hidden=pose||!tel;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inv=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>{inv=null;$('inst').hidden=true});
+$('inst').onclick=async()=>{if(inv){const x=inv;inv=null;x.prompt();return}
+$('aitx').textContent=ios?"1. Ouvre cette page dans Safari.\n2. Touche le bouton Partager (le carré avec une flèche).\n3. Choisis « Sur l'écran d'accueil », puis « Ajouter ».\n\nÀ la première ouverture, écris le même prénom pour retrouver tes Tehilim.":"1. Ouvre cette page dans Chrome.\n2. Touche le menu ⋮ en haut à droite.\n3. Choisis « Ajouter à l'écran d'accueil » ou « Installer ».";$('aide-inst').showModal()};
+$('aif').onclick=()=>$('aide-inst').close();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 rafraichir();if(enLigne){setInterval(rafraichir,15000);document.addEventListener('visibilitychange',rafraichir)}
 }
 </script><script>{const R=document.documentElement;let att=0;mettreMode(R.hasAttribute('data-sombre'));document.querySelectorAll('.mode').forEach(b=>{b.type='button';b.onclick=()=>{const s=!R.hasAttribute('data-sombre');mettreMode(s);try{localStorage.setItem('teh_mode',s?'sombre':'clair')}catch(e){}}});const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
