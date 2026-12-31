@@ -1,5 +1,5 @@
 // Garde une copie de la page pour l'ouvrir sans internet. Les réservations passent toujours par le réseau.
-const C='tehilim-page-5', F=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','icone-android-512.png'];
+const C='tehilim-page-6', F=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','icone-android-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tehilim-page-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

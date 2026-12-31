@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zSUTEZ7jkKvltqQ3TGVfV1KsXHNKVlYq3J8FsNdjiCE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.sefaria.org; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vRDbHt6egjTF5kAsfTcqtFJvMieU0sBFyYrVU98FGlU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.sefaria.org; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Partage de Tehilim</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
@@ -71,7 +71,7 @@ h1{font:700 32px/1.12 -apple-system,BlinkMacSystemFont,system-ui,'Helvetica Neue
 @media(prefers-reduced-transparency:reduce){#tab,#rep,#vue .rd,#lh .rd{background:var(--ca)!important}#tab::after{display:none}}
 .hl{display:none}.hors .hl{display:block;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--pr);color:var(--prt);font-size:14px;font-weight:600;text-align:center}
 .pb{height:8px;border-radius:4px;background:var(--acd);overflow:hidden}.pb i{display:block;height:100%;border-radius:4px;background:var(--lu);transition:width .7s}
-.place{height:calc(clamp(110px,24vh,215px) + 46px);padding-top:12px;text-align:center}.place .b{width:auto;display:inline-flex}.heros{padding:18px}.ht{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:100%;text-align:start;margin-bottom:12px}.ht .nom{font-size:24px;margin-top:2px}.nb{white-space:nowrap;flex:none}.nb b{font-size:27px}
+.place{height:calc(clamp(110px,24vh,215px) + 46px);padding-top:12px;text-align:center}.place .b{width:auto;display:inline-flex;margin:0 4px}@media(max-width:374px){.place .b{padding-inline:11px;margin:0 3px;font-size:14px}}.heros{padding:18px}.ht{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:100%;text-align:start;margin-bottom:12px}.ht .nom{font-size:24px;margin-top:2px}.nb{white-space:nowrap;flex:none}.nb b{font-size:27px}
 .accueil .fond{background:linear-gradient(var(--haut),var(--bg) 60%)}.accueil .fond>div{inset:calc(var(--ht) - 136px) 0 auto}.accueil .fond::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--ht) + 150px);background:linear-gradient(var(--haut) var(--ht),#0000)}
 .glisse{display:flex;gap:10px;overflow-x:auto;margin-inline:calc(var(--ga)*-1) calc(var(--dr)*-1);padding:2px var(--dr) 14px var(--ga);scroll-snap-type:x proximity;scroll-padding-inline:var(--ga);scrollbar-width:none}.glisse::-webkit-scrollbar{display:none}.glisse>*{flex:none;scroll-snap-align:start}
 .car{flex:1 0 148px!important;padding:16px 12px;display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;line-height:1.25;overflow-wrap:anywhere}.car .pa{height:70px;width:70px;border-radius:50%}
@@ -276,7 +276,7 @@ let dessin='';
 function accueil(){dessin='';document.title=tr('Partage de Tehilim');dessinerAccueil();rafraichir()}
 function dessinerAccueil(){
   const ids=Object.keys(livres).filter(x=>livres[x].e||livres[x].perdue).sort((a,b)=>(livres[b].vu||0)-(livres[a].vu||0)),s=JSON.stringify([ids.map(i=>livres[i]),prenom,LG]);if(s===dessin)return;dessin=s;
-  const v=[entete(prenom?tr('Bonjour {0}',prenom):tr('Bonjour'),ids.some(i=>livres[i].e&&compte(i,livres[i].e).l<150)?tr('Reprends là où tu t’es arrêté'):tr('Lis seul ou partage le livre avec tes proches'),true),h('p.hl'),h('div.place',null,h('button.b.d.pt',{onclick:partagerApp},ic('partage'),tr('Partager l’app')))];
+  const v=[entete(prenom?tr('Bonjour {0}',prenom):tr('Bonjour'),ids.some(i=>livres[i].e&&compte(i,livres[i].e).l<150)?tr('Reprends là où tu t’es arrêté'):tr('Lis seul ou partage le livre avec tes proches'),true),h('p.hl'),h('div.place',null,!POSEE&&(ios||andr||invite)&&h('button.b.d.pt',{onclick:installer},ic('tel'),tr('Installer')),h('button.b.d.pt',{onclick:partagerApp},ic('partage'),tr('Partager l’app')))];
   const lus=i=>compte(i,livres[i].e).l,vifs=ids.filter(i=>livres[i].e&&lus(i)<150),finis=ids.filter(i=>livres[i].e&&lus(i)===150),perdus=ids.filter(i=>!livres[i].e),id=vifs[0];eclairer(id?lus(id):finis.length?150:0);
   if(id){const e=livres[id].e,c=compte(id,e);let t,f,m;
     if(id==='seul'){let n=1;while(e.t[n])n++;t=tr(c.l?'Continuer au Tehilim {0}':'Lire le Tehilim {0}',n);f=id+'/'+n;m=tr('{0} à lire',150-c.l)}
@@ -493,9 +493,9 @@ function installer(){
     B(tr(invite||dansAutreAppli?'Plus tard':"J'ai compris"),invite||dansAutreAppli?'t':'',fermerF));
   $('fe').prepend(h('img.app',{src:'icone-192.png',alt:'',width:'72',height:'72'}));instOuvert=true}
 function proposerInstallation(){
-  if(POSEE||!(ios||andr)||mem.get('inst'))return;
+  if(POSEE||!(ios||andr)||mem.get('inst2'))return;
   if($('fe').open||$('lec').open||document.hidden||!charge&&base!=='accueil'||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return setTimeout(proposerInstallation,1500);
-  mem.set('inst','1');installer()}
+  mem.set('inst2','1');installer()}
 function reglages(){
   document.title=tr('Réglages')+' · Tehilim';const lien=(u,t)=>h('a',{href:'https:/'+'/'+u,target:'_blank',rel:'noopener'},t);
   montrerVue(entete(tr('Réglages')),champ('rq',tr('Ton prénom'),{maxlength:'30',value:prenom,autocomplete:'given-name',placeholder:tr('Écris ton prénom ici'),onchange:e=>{mettrePrenom(e.target.value);dire(tr('Prénom enregistré'))}}),h('p.s',{style:'margin-top:7px'},tr('C’est ton prénom qui te fait retrouver tes Tehilim : écris le même partout.')),
@@ -602,7 +602,7 @@ let att=0,yp=0;const suivre=()=>{att=0;
   const y=Math.max(0,Math.min(scrollY,R.scrollHeight-innerHeight));R.classList.toggle('descendu',y>4);if(y<30)R.classList.remove('petit');else if(Math.abs(y-yp)>8)R.classList.toggle('petit',y>yp);if(y<30||Math.abs(y-yp)>8)yp=y;if(base==='accueil')montrerReprise();
   R.style.setProperty('--d',calme?.4:Math.min(1,Math.max(0,scrollY/Math.max(900,R.scrollHeight-innerHeight))).toFixed(4))};
 addEventListener('scroll',()=>{att||(att=requestAnimationFrame(suivre))},{passive:true});addEventListener('resize',suivre);suivre();$('aa').before(boutonMode());
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(instOuvert&&$('fe').open)installer()});addEventListener('appinstalled',()=>{invite=null;mem.set('inst','1')});$('fe').addEventListener('close',()=>{instOuvert=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(instOuvert&&$('fe').open)installer()});addEventListener('appinstalled',()=>{invite=null;mem.set('inst2','1')});$('fe').addEventListener('close',()=>{instOuvert=false});
 addEventListener('storage',e=>{if(e.key==='teh_livres'){try{livres=JSON.parse(e.newValue)||{}}catch(x){}if(L&&livres[L]&&livres[L].e){E=livres[L].e;dessiner()}else if(base==='accueil')dessinerAccueil()}});
 if(!APPLI&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('tab').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))R.classList.remove('petit')});
